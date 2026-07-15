@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>AprenderGT 🇬🇹</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin:0; padding:0; }
+:root {
+  --purple:#7C6FF7; --orange:#FF8C42; --green:#27AE60;
+  --blue:#3498DB; --pink:#FF6B9D; --yellow:#F9CA24;
+  --red:#E74C3C; --bg:#FFF8F0;
+}
+html, body { height:100%; overflow:hidden; }
+body {
+  font-family:'Nunito',sans-serif;
+  background:var(--bg);
+  display:flex; align-items:center; justify-content:center;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* ── SHELL ── */
+#app {
+  width:100%; max-width:420px;
+  height:100vh; max-height:820px;
+  background:#fff;
+  border-radius:0;
+  display:flex; flex-direction:column;
+  overflow:hidden;
+  position:relative;
+  box-shadow:0 0 60px rgba(0,0,0,.15);
+}
+@media(min-width:500px){
+  #app { border-radius:32px; height:820px; }
+  body { background:linear-gradient(135deg,#e8e3ff,#ffe8d6); }
+}
+
+/* ── SCREEN ── */
+.screen {
+  flex:1; display:flex; flex-direction:column;
+  overflow-y:auto; overflow-x:hidden;
+  padding:20px 16px 24px;
+  gap:14px;
+  animation:fadeUp .3s cubic-bezier(.34,1.4,.64,1);
+}
+@keyframes fadeUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+/* ── MASCOT ── */
+.mascot-bar {
+  display:flex; align-items:flex-end; gap:10px;
+  padding:0 4px;
+}
+.mascot-img {
+  font-size:52px; flex-shrink:0;
+  animation:mascot-bounce 2s infinite;
+  filter:drop-shadow(0 4px 8px rgba(0,0,0,.15));
+}
+@keyframes mascot-bounce {
+  0%,100%{transform:translateY(0) rotate(-3deg)}
+  50%{transform:translateY(-6px) rotate(3deg)}
+}
+.speech-bubble {
+  background:var(--purple); color:#fff;
+  border-radius:18px 18px 18px 4px;
+  padding:12px 16px; font-family:'Fredoka One',cursive;
+  font-size:16px; line-height:1.4; flex:1;
+  position:relative; box-shadow:0 4px 16px rgba(124,111,247,.35);
+  animation:bubble-pop .4s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes bubble-pop { from{transform:scale(.8);opacity:0} to{transform:scale(1);opacity:1} }
+.speech-bubble::after {
+  content:''; position:absolute; bottom:-10px; left:16px;
+  border:10px solid transparent; border-top-color:var(--purple);
+  border-bottom:0; border-left:0;
+}
+
+/* ── PULSE HINT (tap indicator) ── */
+.pulse-hint {
+  display:inline-flex; align-items:center; justify-content:center;
+  animation:pulse-ring 1.5s infinite;
+}
+@keyframes pulse-ring {
+  0%{box-shadow:0 0 0 0 rgba(124,111,247,.5)}
+  70%{box-shadow:0 0 0 14px rgba(124,111,247,0)}
+  100%{box-shadow:0 0 0 0 rgba(124,111,247,0)}
+}
+.arrow-hint {
+  font-size:32px;
+  animation:arrow-bounce 1s infinite;
+}
+@keyframes arrow-bounce {
+  0%,100%{transform:translateY(0)} 50%{transform:translateY(6px)}
+}
+
+/* ── BIG TOUCH BUTTON ── */
+.big-touch {
+  border:none; border-radius:24px; cursor:pointer;
+  font-family:'Fredoka One',cursive; font-size:22px;
+  padding:20px; width:100%; color:#fff;
+  display:flex; align-items:center; justify-content:center; gap:12px;
+  transition:transform .15s, box-shadow .15s;
+  box-shadow:0 6px 0 rgba(0,0,0,.15);
+  position:relative; overflow:hidden;
+}
+.big-touch:active { transform:translateY(3px); box-shadow:0 3px 0 rgba(0,0,0,.15); }
+.big-touch .btn-icon { font-size:32px; }
+.big-touch.pulse-hint { border-radius:24px; }
+
+/* ── PROFILES SCREEN ── */
+.profiles-header {
+  text-align:center; padding:10px 0 4px;
+}
+.profiles-title { font-family:'Fredoka One',cursive; font-size:28px; color:#333; }
+.profiles-sub { font-size:14px; color:#aaa; font-weight:800; margin-top:4px; }
+
+.profiles-grid {
+  display:grid; grid-template-columns:1fr 1fr;
+  gap:14px; padding:4px 0;
+}
+.profile-card {
+  background:#fff; border-radius:24px; padding:20px 12px;
+  cursor:pointer; text-align:center; border:3px solid #f0f0f0;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  transition:transform .2s, box-shadow .2s, border-color .2s;
+  box-shadow:0 4px 14px rgba(0,0,0,.07);
+  font-family:inherit;
+}
+.profile-card:hover, .profile-card:focus { transform:scale(1.04); box-shadow:0 8px 28px rgba(0,0,0,.13); }
+.profile-avatar-big { font-size:56px; }
+.profile-card-name { font-family:'Fredoka One',cursive; font-size:18px; color:#333; }
+.profile-card-xp { font-size:12px; font-weight:800; color:#aaa; }
+.profile-card-level { font-size:12px; font-weight:800; padding:3px 10px; border-radius:99px; color:#fff; }
+
+.add-profile-btn {
+  background:#f8f7ff; border:3px dashed #d0cbff;
+  border-radius:24px; padding:20px 12px; cursor:pointer;
+  text-align:center; display:flex; flex-direction:column;
+  align-items:center; gap:8px; font-family:inherit;
+  transition:background .2s;
+}
+.add-profile-btn:hover { background:#f0eeff; }
+.add-plus { font-size:40px; color:#c0b8ff; }
+.add-label { font-family:'Fredoka One',cursive; font-size:16px; color:#b0a8f0; }
+
+/* ── CREATE PROFILE ── */
+.create-form { display:flex; flex-direction:column; gap:16px; }
+.form-label { font-family:'Fredoka One',cursive; font-size:18px; color:#555; }
+.avatar-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+.avatar-opt {
+  font-size:36px; background:#f8f8f8; border:3px solid transparent;
+  border-radius:16px; padding:8px; cursor:pointer; text-align:center;
+  transition:all .15s;
+}
+.avatar-opt.selected { border-color:var(--purple); background:#f0eeff; transform:scale(1.1); }
+.color-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+.color-opt {
+  height:44px; border-radius:14px; cursor:pointer;
+  border:3px solid transparent; transition:all .15s;
+}
+.color-opt.selected { border-color:#333; transform:scale(1.1); box-shadow:0 4px 12px rgba(0,0,0,.2); }
+input.name-field {
+  border:3px solid #e0deff; border-radius:16px;
+  padding:14px 16px; font-size:20px;
+  font-family:'Fredoka One',cursive; outline:none; width:100%;
+  transition:border-color .2s;
+}
+input.name-field:focus { border-color:var(--purple); }
+
+/* ── PARENT SECTION ── */
+.parent-section {
+  background:#FFF3CD; border-radius:20px; padding:16px 14px;
+  border:2.5px solid #FFD700; display:flex; flex-direction:column; gap:10px;
+}
+.parent-title { font-family:'Fredoka One',cursive; font-size:16px; color:#856404; display:flex; align-items:center; gap:8px; }
+.parent-hint { font-size:12px; color:#a07800; font-weight:700; line-height:1.4; }
+
+/* ── SUBJECT CARDS ── */
+.subj-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+.subj-card {
+  border-radius:22px; padding:18px 14px;
+  cursor:pointer; text-align:center; border:none;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+  font-family:inherit; transition:transform .2s, box-shadow .2s;
+  box-shadow:0 5px 16px rgba(0,0,0,.1);
+  position:relative; overflow:hidden;
+}
+.subj-card:active { transform:scale(.96); }
+.subj-card-emoji { font-size:44px; filter:drop-shadow(0 3px 6px rgba(0,0,0,.15)); }
+.subj-card-name { font-family:'Fredoka One',cursive; font-size:16px; color:#fff; }
+.subj-card-prog { font-size:11px; color:rgba(255,255,255,.85); font-weight:800; }
+.subj-locked { opacity:.5; cursor:not-allowed; }
+.lock-overlay { font-size:24px; position:absolute; top:8px; right:8px; }
+
+/* ── PBAR ── */
+.pbar { border-radius:99px; overflow:hidden; }
+.pbar-fill { height:100%; border-radius:99px; transition:width .8s cubic-bezier(.4,0,.2,1); }
+
+/* ── XP BAR (top) ── */
+.xp-topbar {
+  background:linear-gradient(135deg,var(--purple),#5A4FD4);
+  border-radius:18px; padding:14px 16px; color:#fff;
+  display:flex; align-items:center; gap:12px;
+}
+.xp-avatar { font-size:36px; }
+.xp-info { flex:1; }
+.xp-name { font-family:'Fredoka One',cursive; font-size:18px; }
+.xp-detail { font-size:11px; opacity:.85; font-weight:800; margin-top:2px; }
+.xp-lvl-badge { background:rgba(255,255,255,.2); border-radius:10px; padding:6px 12px; font-family:'Fredoka One',cursive; font-size:16px; white-space:nowrap; }
+
+/* ── LESSON LIST ── */
+.lesson-list { display:flex; flex-direction:column; gap:10px; }
+.lesson-card {
+  display:flex; align-items:center; gap:14px;
+  border-radius:20px; padding:16px 14px; border:none;
+  cursor:pointer; font-family:inherit; text-align:left;
+  transition:transform .15s, box-shadow .15s;
+  box-shadow:0 3px 12px rgba(0,0,0,.08);
+}
+.lesson-card:active { transform:scale(.97); }
+.lesson-card-icon { font-size:40px; flex-shrink:0; }
+.lesson-card-name { font-family:'Fredoka One',cursive; font-size:18px; color:#fff; }
+.lesson-card-meta { font-size:12px; color:rgba(255,255,255,.8); font-weight:800; margin-top:3px; }
+.lesson-done-badge { background:rgba(255,255,255,.25); border-radius:10px; padding:4px 10px; font-family:'Fredoka One',cursive; font-size:13px; color:#fff; margin-left:auto; white-space:nowrap; }
+
+/* ── SLIDE SCREEN ── */
+.slide-topbar { display:flex; justify-content:space-between; align-items:center; }
+.slide-tag { border-radius:10px; padding:6px 14px; font-family:'Fredoka One',cursive; font-size:15px; color:#fff; }
+.slide-counter { font-family:'Fredoka One',cursive; font-size:16px; color:#ccc; }
+
+.slide-visual {
+  border-radius:24px; min-height:180px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:90px; position:relative; overflow:hidden;
+  flex-shrink:0;
+}
+.slide-visual-emoji { filter:drop-shadow(0 6px 12px rgba(0,0,0,.2)); animation:float 3s ease-in-out infinite; }
+@keyframes float { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+
+.slide-chips { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+.chip {
+  border-radius:16px; padding:10px 18px;
+  font-family:'Fredoka One',cursive; font-size:18px;
+  box-shadow:0 3px 10px rgba(0,0,0,.1);
+  cursor:default;
+}
+
+.ref-strip {
+  background:#FFF9E6; border-radius:16px; padding:12px 16px;
+  display:flex; align-items:center; gap:10px;
+  border:2.5px solid #FFE082;
+}
+.ref-icon { font-size:24px; flex-shrink:0; }
+.ref-text { font-family:'Fredoka One',cursive; font-size:14px; color:#795548; line-height:1.4; }
+
+/* ── QUIZ ── */
+.q-visual { border-radius:20px; padding:20px; text-align:center; }
+.q-emoji { font-size:56px; margin-bottom:8px; }
+.q-text { font-family:'Fredoka One',cursive; font-size:20px; line-height:1.3; color:#333; }
+
+.opts-grid { display:flex; flex-direction:column; gap:10px; }
+.opt {
+  display:flex; align-items:center; gap:14px;
+  border-radius:18px; padding:16px 16px; border:3px solid #f0f0f0;
+  background:#fff; cursor:pointer; font-family:'Fredoka One',cursive;
+  font-size:18px; text-align:left; transition:all .15s;
+  box-shadow:0 2px 8px rgba(0,0,0,.05);
+}
+.opt:active { transform:scale(.97); }
+.opt-letter {
+  width:36px; height:36px; border-radius:12px;
+  background:#f0f0f0; display:flex; align-items:center;
+  justify-content:center; font-size:16px; flex-shrink:0;
+  font-family:'Fredoka One',cursive;
+}
+.opt.correct { background:#D5F5E3; border-color:#27AE60; }
+.opt.wrong   { background:#FADBD8; border-color:#E74C3C; }
+.opt.pulse-hint { border-radius:18px; }
+
+.feedback-big {
+  border-radius:20px; padding:18px; text-align:center;
+  display:flex; flex-direction:column; align-items:center; gap:8px;
+}
+.feedback-emoji { font-size:56px; animation:bounce-in .4s cubic-bezier(.34,1.56,.64,1); }
+@keyframes bounce-in { from{transform:scale(0)} to{transform:scale(1)} }
+.feedback-text { font-family:'Fredoka One',cursive; font-size:22px; }
+
+/* ── RESULT ── */
+.result-screen { flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; text-align:center; padding:20px; }
+.result-trophy { font-size:96px; animation:trophy-spin .6s cubic-bezier(.34,1.56,.64,1); }
+@keyframes trophy-spin { from{transform:scale(0) rotate(-20deg)} to{transform:scale(1) rotate(0)} }
+.result-title { font-family:'Fredoka One',cursive; font-size:34px; }
+.result-stars { font-size:40px; letter-spacing:4px; }
+.result-xp { font-family:'Fredoka One',cursive; font-size:24px; }
+.result-btns { display:flex; gap:10px; width:100%; }
+
+/* ── AUDIO ── */
+.audio-fab {
+  position:fixed; bottom:24px; right:20px; z-index:100;
+  width:52px; height:52px; border-radius:50%;
+  background:var(--yellow); border:none; font-size:24px;
+  cursor:pointer; box-shadow:0 4px 16px rgba(249,202,36,.5);
+  display:flex; align-items:center; justify-content:center;
+  transition:transform .15s;
+}
+.audio-fab:active { transform:scale(.9); }
+.audio-fab.speaking { animation:pulse 1s infinite; background:#FFA502; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+
+/* ── MIC ── */
+.mic-fab {
+  position:fixed; bottom:24px; left:20px; z-index:100;
+  width:52px; height:52px; border-radius:50%;
+  background:var(--pink); border:none; font-size:24px;
+  cursor:pointer; box-shadow:0 4px 16px rgba(255,107,157,.5);
+  display:flex; align-items:center; justify-content:center;
+}
+.mic-fab.listening { background:var(--red); animation:mic-pulse 1s infinite; }
+@keyframes mic-pulse {
+  0%{box-shadow:0 0 0 0 rgba(231,76,60,.6)}
+  70%{box-shadow:0 0 0 18px rgba(231,76,60,0)}
+  100%{box-shadow:0 0 0 0 rgba(231,76,60,0)}
+}
+
+/* ── BACK ── */
+.top-bar { display:flex; align-items:center; gap:10px; margin-bottom:-4px; }
+.back-circle {
+  width:42px; height:42px; border-radius:50%; background:#f0eeff;
+  border:none; font-size:20px; cursor:pointer; display:flex;
+  align-items:center; justify-content:center; flex-shrink:0;
+  transition:background .15s;
+}
+.back-circle:hover { background:#e0d8ff; }
+
+/* ── PARENT DASHBOARD ── */
+.parent-btn {
+  background:#FFF3CD; border:2.5px solid #FFD700; border-radius:16px;
+  padding:12px 16px; cursor:pointer; display:flex; align-items:center;
+  gap:10px; width:100%; font-family:inherit;
+}
+.parent-btn-label { font-family:'Fredoka One',cursive; font-size:15px; color:#856404; }
+.parent-btn-sub { font-size:11px; color:#a07800; font-weight:800; margin-top:2px; }
+
+.parent-screen { background:#FFF9F0; }
+.progress-item { background:#fff; border-radius:16px; padding:14px; display:flex; align-items:center; gap:12px; box-shadow:0 2px 8px rgba(0,0,0,.06); }
+.progress-item-avatar { font-size:36px; }
+.progress-item-name { font-family:'Fredoka One',cursive; font-size:16px; }
+.progress-item-detail { font-size:12px; color:#aaa; font-weight:800; }
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width:3px; }
+::-webkit-scrollbar-thumb { background:#e0deff; border-radius:99px; }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+// ═══════════════════════════════════════════
+// STORAGE  (localStorage — persists on device)
+// ═══════════════════════════════════════════
+const DB = {
+  load() {
+    try { return JSON.parse(localStorage.getItem('aprendergt_v2') || 'null') || { profiles:[] }; }
+    catch(e) { return { profiles:[] }; }
+  },
+  save(data) {
+    try { localStorage.setItem('aprendergt_v2', JSON.stringify(data)); } catch(e){}
+  }
+};
+let db = DB.load();
+
+function saveDB() { DB.save(db); }
+
+function getProfile(id) { return db.profiles.find(p=>p.id===id); }
+function updateProfile(id, fn) {
+  const p = getProfile(id);
+  if(p) { fn(p); saveDB(); }
+}
+
+// ═══════════════════════════════════════════
+// SPEECH
+// ═══════════════════════════════════════════
+const HAS_TTS = !!window.speechSynthesis;
+const HAS_STT = !!(window.SpeechRecognition||window.webkitSpeechRecognition);
+let ttsOn=false, sttRec=null;
+
+function speak(text, cb) {
+  if(!HAS_TTS) { if(cb) cb(); return; }
+  window.speechSynthesis.cancel();
+  if(ttsOn && !cb) { ttsOn=false; updateFabs(); return; }
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang='es-GT'; u.rate=0.85; u.pitch=1.15;
+  const voices=window.speechSynthesis.getVoices();
+  const v=voices.find(v=>v.lang==='es-GT')||voices.find(v=>v.lang.startsWith('es'))||null;
+  if(v) u.voice=v;
+  ttsOn=true; updateFabs();
+  u.onend=u.onerror=()=>{ ttsOn=false; updateFabs(); if(cb) cb(); };
+  window.speechSynthesis.speak(u);
+}
+function stopSpeech(){ if(HAS_TTS) window.speechSynthesis.cancel(); ttsOn=false; }
+function updateFabs(){
+  const f=document.getElementById('audio-fab');
+  if(f){ f.textContent=ttsOn?'⏹️':'🔊'; f.className='audio-fab'+(ttsOn?' speaking':''); }
+}
+
+function startSTT(onResult, onErr) {
+  if(!HAS_STT){ if(onErr) onErr(); return; }
+  stopSTT();
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  sttRec=new SR(); sttRec.lang='es-GT'; sttRec.continuous=false; sttRec.interimResults=true;
+  sttRec.onresult=e=>{
+    let fin='', interim='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal) fin+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    const live=document.getElementById('stt-live');
+    if(live) live.textContent=(fin||interim).trim();
+    if(fin){ stopSTT(); if(onResult) onResult(fin.trim()); }
+  };
+  sttRec.onerror=()=>{ stopSTT(); if(onErr) onErr(); };
+  sttRec.onend=()=>{ setMicState(false); };
+  sttRec.start(); setMicState(true);
+}
+function stopSTT(){ if(sttRec){ try{sttRec.stop();}catch(e){} sttRec=null; } setMicState(false); }
+function setMicState(on){
+  const f=document.getElementById('mic-fab');
+  if(f){ f.textContent=on?'🔴':'🎤'; f.className='mic-fab'+(on?' listening':''); }
+}
+function norm(s){ return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9\s]/g,'').trim(); }
+function matchOpt(spoken, options){
+  const n=norm(spoken), letters=['a','b','c','d'];
+  for(let i=0;i<letters.length;i++){ if(n===letters[i]||n.includes(`opcion ${letters[i]}`)) return i; }
+  for(let i=0;i<options.length;i++){
+    const o=norm(options[i]);
+    if(o.includes(n)||n.includes(o)) return i;
+    const w=n.split(' ').filter(x=>x.length>2);
+    const ow=o.split(' ').filter(x=>x.length>2);
+    if(w.filter(x=>ow.some(y=>y.includes(x)||x.includes(y))).length>=Math.min(1,ow.length)) return i;
+  }
+  return -1;
+}
+
+// ═══════════════════════════════════════════
+// AVATARS & COLORS
+// ═══════════════════════════════════════════
+const AVATARS = ['🦁','🐸','🦊','🐻','🐼','🦋','🐨','🐯','🦉','🐙','🐬','🦄','🐧','🦀','🐝'];
+const COLORS  = ['#FF6B9D','#7C6FF7','#FF8C42','#27AE60','#3498DB','#E74C3C','#F9CA24','#8E44AD','#16A085','#D35400'];
+const COLOR_NAMES = ['Rosa','Morado','Naranja','Verde','Azul','Rojo','Amarillo','Violeta','Turquesa','Café'];
+
+// ═══════════════════════════════════════════
+// CNB — PRIMERO PRIMARIA ONLY
+// ═══════════════════════════════════════════
+const SUBJECTS = [
+  {
+    id:'lenguaje', name:'Lenguaje', emoji:'📖',
+    color:'#7C6FF7', dark:'#5A4FD4', bg:'#F0EEFF',
+    mascotSay:'¡Vamos a aprender a leer y escribir! Primero conoceremos las letras.',
+    lessons:[
+
+      // ── UNIDAD 1: VOCALES ──────────────────────────────────
+      { id:'v1', title:'La Vocal A', emoji:'🍎', xp:15,
+        mascotSay:'¡Hola! Hoy aprendemos la letra A. Escucha: Aaaaaa. Como en Árbol y Abeja.',
+        visual:'🍎', visualBg:'#FFE8EC',
+        chips:['A  a','🍎 Árbol','🐝 Abeja','💧 Agua','🌾 Arroz'],
+        refEmoji:'👄', ref:'Di en voz alta: Aaaaaaa',
+        audioFull:'La letra A es la primera letra que vamos a aprender. Se escucha así: Aaaaaaa. La encontramos en Árbol, Abeja, Agua y Arroz. Todas palabras que conocemos en Guatemala. Repite conmigo muy despacio: A... A... A.',
+        questions:[
+          { q:'¿Cuál es la letra A?', visual:'A', emoji:'🔤',
+            options:['E','A','O','U'], answer:1,
+            audio:'Mira las letras. ¿Cuál de ellas es la letra A? Toca la respuesta.' },
+          { q:'¿Qué animal empieza con A?', visual:'🤔', emoji:'🐾',
+            options:['🐘 Elefante','🦁 León','🐝 Abeja','🐻 Oso'], answer:2,
+            audio:'¿Cuál de estos animales empieza con la letra A? Elefante, León, Abeja u Oso.' },
+          { q:'¿Cuál de estos empieza con A?', visual:'🤔', emoji:'👆',
+            options:['🌽 Maíz','💧 Agua','🍌 Banano','🐟 Pez'], answer:1,
+            audio:'¿Cuál de estos empieza con A? Maíz, Agua, Banano o Pez.' },
+        ]
+      },
+
+      { id:'v2', title:'La Vocal E', emoji:'⭐', xp:15,
+        mascotSay:'Ahora la letra E. Escucha: Eeeeeee. Como en Estrella y Escuela.',
+        visual:'⭐', visualBg:'#FFFDE7',
+        chips:['E  e','⭐ Estrella','🏫 Escuela','🐘 Elefante','🌿 Espiga'],
+        refEmoji:'👄', ref:'Di en voz alta: Eeeeeee',
+        audioFull:'La letra E suena así: Eeeeeee. La encontramos en Estrella, Escuela y Elefante. Cuando ves una E, recuerda: Eeeee como Estrella. Repite: E... E... E.',
+        questions:[
+          { q:'¿Cuál es la letra E?', visual:'E', emoji:'🔤',
+            options:['A','I','E','O'], answer:2,
+            audio:'¿Cuál de estas letras es la E? Toca la correcta.' },
+          { q:'¿Qué palabra empieza con E?', visual:'🤔', emoji:'🌟',
+            options:['🍎 Árbol','⭐ Estrella','🦎 Iguana','🐻 Oso'], answer:1,
+            audio:'¿Cuál de estas palabras empieza con E? Árbol, Estrella, Iguana u Oso.' },
+          { q:'¿Cuál de estos empieza con E?', visual:'🤔', emoji:'👆',
+            options:['🌽 Maíz','🍇 Uva','🐘 Elefante','🐟 Pez'], answer:2,
+            audio:'¿Cuál empieza con E? Maíz, Uva, Elefante o Pez.' },
+        ]
+      },
+
+      { id:'v3', title:'La Vocal I', emoji:'🦎', xp:15,
+        mascotSay:'La letra I suena: Iiiiiii. Como en Iguana e Iglesia.',
+        visual:'🦎', visualBg:'#E8F5E9',
+        chips:['I  i','🦎 Iguana','⛪ Iglesia','🏝️ Isla','🌺 Iris'],
+        refEmoji:'👄', ref:'Di en voz alta: Iiiiiii',
+        audioFull:'La letra I suena así: Iiiiiii. Como en Iguana, Iglesia e Isla. La iguana es un animal que vive en Guatemala. Cuando veas la letra I, di: Iiiiii. Repite: I... I... I.',
+        questions:[
+          { q:'¿Cuál es la letra I?', visual:'I', emoji:'🔤',
+            options:['A','E','I','U'], answer:2,
+            audio:'¿Cuál de estas letras es la I?' },
+          { q:'¿Qué animal empieza con I?', visual:'🤔', emoji:'🐾',
+            options:['🐻 Oso','🐝 Abeja','🦎 Iguana','🐘 Elefante'], answer:2,
+            audio:'¿Cuál de estos animales empieza con I? Oso, Abeja, Iguana o Elefante.' },
+          { q:'¿Cuál empieza con I?', visual:'🤔', emoji:'👆',
+            options:['🌽 Maíz','🏝️ Isla','🍎 Árbol','🍇 Uva'], answer:1,
+            audio:'¿Cuál empieza con I? Maíz, Isla, Árbol o Uva.' },
+        ]
+      },
+
+      { id:'v4', title:'La Vocal O', emoji:'🐻', xp:15,
+        mascotSay:'La letra O suena: Ooooooo. Como en Oso y Ojo.',
+        visual:'🐻', visualBg:'#FFF3E0',
+        chips:['O  o','🐻 Oso','👁️ Ojo','🌊 Ola','🍊 Oreja'],
+        refEmoji:'👄', ref:'Di en voz alta: Ooooooo',
+        audioFull:'La letra O suena así: Ooooooo. Como en Oso, Ojo y Ola. Cuando ves la O, haz una círculo con la boca: Ooooo. Repite: O... O... O.',
+        questions:[
+          { q:'¿Cuál es la letra O?', visual:'O', emoji:'🔤',
+            options:['A','O','U','E'], answer:1,
+            audio:'¿Cuál de estas letras es la O?' },
+          { q:'¿Qué animal empieza con O?', visual:'🤔', emoji:'🐾',
+            options:['🦁 León','🐻 Oso','🐝 Abeja','🐟 Pez'], answer:1,
+            audio:'¿Cuál de estos animales empieza con O? León, Oso, Abeja o Pez.' },
+          { q:'¿Cuál empieza con O?', visual:'🤔', emoji:'👆',
+            options:['👁️ Ojo','🌽 Maíz','⭐ Estrella','🦎 Iguana'], answer:0,
+            audio:'¿Cuál empieza con O? Ojo, Maíz, Estrella o Iguana.' },
+        ]
+      },
+
+      { id:'v5', title:'La Vocal U', emoji:'🍇', xp:15,
+        mascotSay:'La letra U suena: Uuuuuuu. Como en Uva y Uno.',
+        visual:'🍇', visualBg:'#F3E5F5',
+        chips:['U  u','🍇 Uva','1️⃣ Uno','🌙 Universo','🦔 Urraca'],
+        refEmoji:'👄', ref:'Di en voz alta: Uuuuuuu',
+        audioFull:'La letra U suena así: Uuuuuuu. Como en Uva y Uno. Pon los labios en círculo pequeño y di: Uuuu. Repite: U... U... U.',
+        questions:[
+          { q:'¿Cuál es la letra U?', visual:'U', emoji:'🔤',
+            options:['I','O','A','U'], answer:3,
+            audio:'¿Cuál de estas letras es la U?' },
+          { q:'¿Qué fruta empieza con U?', visual:'🤔', emoji:'🍓',
+            options:['🍎 Árbol','🌽 Maíz','🍇 Uva','🍌 Banano'], answer:2,
+            audio:'¿Cuál de estas frutas empieza con U? Manzana, Maíz, Uva o Banano.' },
+          { q:'¿Cuál empieza con U?', visual:'🤔', emoji:'👆',
+            options:['⭐ Estrella','🐻 Oso','1️⃣ Uno','🦎 Iguana'], answer:2,
+            audio:'¿Cuál empieza con U? Estrella, Oso, Uno o Iguana.' },
+        ]
+      },
+
+      { id:'v6', title:'Las 5 Vocales', emoji:'🌈', xp:25,
+        mascotSay:'¡Ya conoces las 5 vocales! A E I O U. ¡Eres increíble! Vamos a repasar.',
+        visual:'🌈', visualBg:'linear-gradient(135deg,#FFE8EC,#FFFDE7,#E8F5E9,#FFF3E0,#F3E5F5)',
+        chips:['🍎 A','⭐ E','🦎 I','🐻 O','🍇 U'],
+        refEmoji:'🌟', ref:'A · E · I · O · U  —  ¡5 vocales!',
+        audioFull:'¡Felicitaciones! Ya conoces las cinco vocales. A de Árbol, E de Estrella, I de Iguana, O de Oso, U de Uva. Repite conmigo: A, E, I, O, U. ¡Muy bien!',
+        questions:[
+          { q:'¿Cuántas vocales hay?', visual:'A E I O U', emoji:'🔢',
+            options:['3','4','5','6'], answer:2,
+            audio:'¿Cuántas vocales hay en español? Tres, cuatro, cinco o seis.' },
+          { q:'¿Cuál de estas ES una vocal?', visual:'🤔', emoji:'👆',
+            options:['M','B','O','P'], answer:2,
+            audio:'¿Cuál de estas letras es una vocal? M, B, O o P.' },
+          { q:'¿Qué vocal falta?  A, E, ___, O, U', visual:'A E ? O U', emoji:'❓',
+            options:['B','I','K','R'], answer:1,
+            audio:'¿Qué vocal falta? A, E, algo, O, U. ¿Qué va en el medio?' },
+          { q:'¿Cuál NO es una vocal?', visual:'🤔', emoji:'🚫',
+            options:['A','E','M','I'], answer:2,
+            audio:'¿Cuál de estas letras NO es una vocal? A, E, M o I.' },
+        ]
+      },
+
+      // ── UNIDAD 2: CONSONANTES BÁSICAS ─────────────────────
+      { id:'c1', title:'La letra M', emoji:'🌽', xp:15,
+        mascotSay:'¡La letra M! Cierra los labios y di: Mmmmmm. Como en Mamá y Maíz.',
+        visual:'🌽', visualBg:'#FFFDE7',
+        chips:['M  m','👩 Mamá','🌽 Maíz','🦋 Mariposa','🌙 Luna'],
+        refEmoji:'👄', ref:'Cierra los labios: Mmmmm',
+        audioFull:'La letra M se pronuncia cerrando los labios: Mmmmmm. Como en Mamá, Maíz y Mariposa. El maíz es el alimento más importante de Guatemala. Repite: M... M... M... Mamá.',
+        questions:[
+          { q:'¿Cuál es la letra M?', visual:'M', emoji:'🔤',
+            options:['N','M','P','B'], answer:1,
+            audio:'¿Cuál de estas letras es la M?' },
+          { q:'¿Qué palabra empieza con M?', visual:'🤔', emoji:'🌟',
+            options:['🍎 Árbol','🌽 Maíz','⭐ Estrella','🍇 Uva'], answer:1,
+            audio:'¿Cuál de estas palabras empieza con M? Árbol, Maíz, Estrella o Uva.' },
+          { q:'¿Qué sílaba forma M+A?', visual:'M + A = ?', emoji:'🔤',
+            options:['ME','MI','MA','MO'], answer:2,
+            audio:'Cuando juntamos M con A, ¿qué sílaba forman?' },
+        ]
+      },
+
+      { id:'c2', title:'La letra P', emoji:'🐟', xp:15,
+        mascotSay:'La letra P hace: Pppppp. Como en Papá, Pez y Pan.',
+        visual:'🍞', visualBg:'#FFF8E1',
+        chips:['P  p','👨 Papá','🐟 Pez','🍞 Pan','🦜 Pájaro'],
+        refEmoji:'👄', ref:'Suelta aire con los labios: Pppp',
+        audioFull:'La letra P se hace soltando aire con los labios: Pppppp. Como en Papá, Pez y Pan. Repite: P... P... P... Papá.',
+        questions:[
+          { q:'¿Cuál es la letra P?', visual:'P', emoji:'🔤',
+            options:['B','D','P','R'], answer:2,
+            audio:'¿Cuál de estas letras es la P?' },
+          { q:'¿Qué palabra empieza con P?', visual:'🤔', emoji:'🌟',
+            options:['🌽 Maíz','🐟 Pez','🦎 Iguana','🐻 Oso'], answer:1,
+            audio:'¿Cuál empieza con P? Maíz, Pez, Iguana u Oso.' },
+          { q:'¿Qué sílaba forma P+A?', visual:'P + A = ?', emoji:'🔤',
+            options:['PE','PI','PU','PA'], answer:3,
+            audio:'Cuando juntamos P con A, ¿qué sílaba forman?' },
+        ]
+      },
+
+      { id:'c3', title:'La letra S', emoji:'🐍', xp:15,
+        mascotSay:'La letra S hace: Ssssssss. Como en Sol, Sapo y Sopa.',
+        visual:'☀️', visualBg:'#FFFDE7',
+        chips:['S  s','☀️ Sol','🐸 Sapo','🍲 Sopa','🌱 Semilla'],
+        refEmoji:'👄', ref:'Como la serpiente: Ssssss',
+        audioFull:'La letra S suena como una serpiente: Sssssss. Como en Sol, Sapo y Sopa. El sol es muy importante para las plantas de Guatemala. Repite: S... S... S... Sol.',
+        questions:[
+          { q:'¿Cuál es la letra S?', visual:'S', emoji:'🔤',
+            options:['S','Z','C','X'], answer:0,
+            audio:'¿Cuál de estas letras es la S?' },
+          { q:'¿Qué palabra empieza con S?', visual:'🤔', emoji:'🌟',
+            options:['🌽 Maíz','🐝 Abeja','☀️ Sol','🦎 Iguana'], answer:2,
+            audio:'¿Cuál empieza con S? Maíz, Abeja, Sol o Iguana.' },
+          { q:'¿Qué sílaba forma S+A?', visual:'S + A = ?', emoji:'🔤',
+            options:['SE','SA','SI','SO'], answer:1,
+            audio:'Cuando juntamos S con A, ¿qué sílaba forman?' },
+        ]
+      },
+
+      { id:'c4', title:'La letra L', emoji:'🌙', xp:15,
+        mascotSay:'La letra L hace: Llllllll. Como en Luna, Lago y Leche.',
+        visual:'🌙', visualBg:'#E8EAF6',
+        chips:['L  l','🌙 Luna','🏞️ Lago','🥛 Leche','🦁 León'],
+        refEmoji:'👄', ref:'La lengua toca arriba: Llll',
+        audioFull:'La letra L se hace poniendo la lengua detrás de los dientes: Llllll. Como en Luna, Lago y Leche. En Guatemala tenemos lagos muy hermosos como el Lago de Atitlán. Repite: L... L... L... Luna.',
+        questions:[
+          { q:'¿Cuál es la letra L?', visual:'L', emoji:'🔤',
+            options:['I','L','T','J'], answer:1,
+            audio:'¿Cuál de estas letras es la L?' },
+          { q:'¿Qué palabra empieza con L?', visual:'🤔', emoji:'🌟',
+            options:['☀️ Sol','🌙 Luna','🐻 Oso','🍇 Uva'], answer:1,
+            audio:'¿Cuál empieza con L? Sol, Luna, Oso o Uva.' },
+          { q:'¿Qué sílaba forma L+A?', visual:'L + A = ?', emoji:'🔤',
+            options:['LE','LI','LA','LO'], answer:2,
+            audio:'Cuando juntamos L con A, ¿qué sílaba forman?' },
+        ]
+      },
+
+      { id:'c5', title:'La letra T', emoji:'🌮', xp:15,
+        mascotSay:'La letra T hace: Tttttt. Como en Tortilla, Tigre y Tierra.',
+        visual:'🫓', visualBg:'#FBE9E7',
+        chips:['T  t','🫓 Tortilla','🐯 Tigre','🌍 Tierra','🐢 Tortuga'],
+        refEmoji:'👄', ref:'La lengua toca los dientes: Tttt',
+        audioFull:'La letra T se hace tocando los dientes con la lengua: Tttttt. Como en Tortilla, Tigre y Tortuga. La tortilla es el alimento más querido de Guatemala. Repite: T... T... T... Tortilla.',
+        questions:[
+          { q:'¿Cuál es la letra T?', visual:'T', emoji:'🔤',
+            options:['F','J','T','I'], answer:2,
+            audio:'¿Cuál de estas letras es la T?' },
+          { q:'¿Qué palabra empieza con T?', visual:'🤔', emoji:'🌟',
+            options:['🌙 Luna','☀️ Sol','🫓 Tortilla','🐻 Oso'], answer:2,
+            audio:'¿Cuál empieza con T? Luna, Sol, Tortilla u Oso.' },
+          { q:'¿Qué sílaba forma T+A?', visual:'T + A = ?', emoji:'🔤',
+            options:['TI','TE','TO','TA'], answer:3,
+            audio:'Cuando juntamos T con A, ¿qué sílaba forman?' },
+        ]
+      },
+
+      { id:'c6', title:'La letra N', emoji:'🌿', xp:15,
+        mascotSay:'La letra N hace: Nnnnnn. Como en Niño, Nido y Nariz.',
+        visual:'👦', visualBg:'#E8F5E9',
+        chips:['N  n','👦 Niño','🐦 Nido','👃 Nariz','🌿 Naturaleza'],
+        refEmoji:'👄', ref:'La lengua toca arriba: Nnnnn',
+        audioFull:'La letra N suena así: Nnnnnn. Como en Niño, Nido y Nariz. Tú eres un niño o niña muy inteligente. Repite: N... N... N... Niño.',
+        questions:[
+          { q:'¿Cuál es la letra N?', visual:'N', emoji:'🔤',
+            options:['M','N','H','V'], answer:1,
+            audio:'¿Cuál de estas letras es la N?' },
+          { q:'¿Qué palabra empieza con N?', visual:'🤔', emoji:'🌟',
+            options:['🫓 Tortilla','👃 Nariz','☀️ Sol','🌙 Luna'], answer:1,
+            audio:'¿Cuál empieza con N? Tortilla, Nariz, Sol o Luna.' },
+          { q:'¿Qué sílaba forma N+O?', visual:'N + O = ?', emoji:'🔤',
+            options:['NA','NE','NI','NO'], answer:3,
+            audio:'Cuando juntamos N con O, ¿qué sílaba forman?' },
+        ]
+      },
+
+      // ── UNIDAD 3: PRIMERAS SÍLABAS Y PALABRAS ─────────────
+      { id:'s1', title:'Primeras Sílabas', emoji:'🧩', xp:20,
+        mascotSay:'¡Ahora juntamos letras para hacer sílabas! Una consonante más una vocal.',
+        visual:'🧩', visualBg:'#EDE7F6',
+        chips:['M+A = MA','P+A = PA','S+O = SO','L+A = LA','T+U = TU'],
+        refEmoji:'🔗', ref:'Consonante + Vocal = Sílaba',
+        audioFull:'Una sílaba se forma juntando una consonante con una vocal. M con A forman MA. P con A forman PA. S con O forman SO. Escucha: MA... PA... SO... LA... TU. ¡Así se forman las sílabas!',
+        questions:[
+          { q:'M + A = ?', visual:'M + A', emoji:'🧩',
+            options:['ME','MA','MI','MO'], answer:1,
+            audio:'¿Qué sílaba forman M y A juntas?' },
+          { q:'P + A = ?', visual:'P + A', emoji:'🧩',
+            options:['PE','PO','PA','PU'], answer:2,
+            audio:'¿Qué sílaba forman P y A juntas?' },
+          { q:'S + O = ?', visual:'S + O', emoji:'🧩',
+            options:['SA','SE','SI','SO'], answer:3,
+            audio:'¿Qué sílaba forman S y O juntas?' },
+          { q:'L + U = ?', visual:'L + U', emoji:'🧩',
+            options:['LA','LE','LI','LU'], answer:3,
+            audio:'¿Qué sílaba forman L y U juntas?' },
+        ]
+      },
+
+      { id:'s2', title:'Mi Primera Palabra', emoji:'📝', xp:25,
+        mascotSay:'¡Vamos a leer nuestra primera palabra! MA-MÁ. ¡Tú puedes!',
+        visual:'👩', visualBg:'#FCE4EC',
+        chips:['MA + MÁ = MAMÁ 👩','PA + PÁ = PAPÁ 👨','SO + L = SOL ☀️','SA + L = SAL 🧂'],
+        refEmoji:'🌟', ref:'¡Juntar sílabas = leer palabras!',
+        audioFull:'¡Felicitaciones! Ahora vamos a leer palabras completas. Cuando juntamos MA con MÁ, leemos MAMÁ. Cuando juntamos PA con PÁ, leemos PAPÁ. ¡Estás leyendo! Repite: MA-MÁ... PA-PÁ... SO-L.',
+        questions:[
+          { q:'¿Qué palabra forman MA + MÁ?', visual:'MA + MÁ', emoji:'👩',
+            options:['PAPÁ','MAMÁ','NANA','LALA'], answer:1,
+            audio:'¿Qué palabra forman las sílabas MA y MÁ juntas?' },
+          { q:'¿Cuántas sílabas tiene MAMÁ?', visual:'MA-MÁ', emoji:'🔢',
+            options:['1','2','3','4'], answer:1,
+            audio:'¿Cuántas sílabas tiene la palabra MAMÁ?' },
+          { q:'¿Qué palabra forman SO + L?', visual:'SO + L', emoji:'☀️',
+            options:['SOL','SAL','SIL','SÉL'], answer:0,
+            audio:'¿Qué palabra forman SO y L juntas?' },
+          { q:'¿Cuántas sílabas tiene SOL?', visual:'SOL', emoji:'☀️',
+            options:['1','2','3','4'], answer:0,
+            audio:'¿Cuántas sílabas tiene la palabra SOL?' },
+        ]
+      },
+
+      { id:'s3', title:'Palabras con M y P', emoji:'📖', xp:25,
+        mascotSay:'¡Leamos más palabras! MESA, PATO, MAPA. Escucha cómo suenan.',
+        visual:'🗺️', visualBg:'#E3F2FD',
+        chips:['ME-SA 🪑','PA-TO 🦆','MA-PA 🗺️','PI-PA 🎵','MU-LO 🫏'],
+        refEmoji:'📖', ref:'¡Leer es juntar sílabas!',
+        audioFull:'Vamos a leer palabras con M y P. MESA se lee ME-SA. PATO se lee PA-TO. MAPA se lee MA-PA. Cuando ves una palabra, sepárala en sílabas y léela despacio. ¡Tú puedes!',
+        questions:[
+          { q:'¿Cómo se lee ME-SA?', visual:'ME-SA', emoji:'🪑',
+            options:['MAPA','MESA','MASA','MISA'], answer:1,
+            audio:'¿Cómo se lee la palabra ME-SA?' },
+          { q:'¿Cuántas sílabas tiene PATO?', visual:'PA-TO 🦆', emoji:'🔢',
+            options:['1','2','3','4'], answer:1,
+            audio:'¿Cuántas sílabas tiene la palabra PATO?' },
+          { q:'¿Qué imagen va con MAPA?', visual:'MA-PA', emoji:'🗺️',
+            options:['🪑 Silla','🦆 Pato','🗺️ Mapa','☀️ Sol'], answer:2,
+            audio:'¿Cuál de estas imágenes es un MAPA?' },
+        ]
+      },
+
+      { id:'s4', title:'Palabras con S, L y T', emoji:'🌞', xp:25,
+        mascotSay:'¡Más palabras! SALA, TELA, LOTE, SOPA. ¡Escucha y repite!',
+        visual:'🏠', visualBg:'#E8F5E9',
+        chips:['SA-LA 🏠','TE-LA 🧵','SO-PA 🍲','TA-CO 🌮','LO-TE 🏡'],
+        refEmoji:'📖', ref:'¡Cada sílaba es un golpe de voz!',
+        audioFull:'Ahora leamos palabras con S, L y T. SALA se lee SA-LA. SOPA se lee SO-PA. TELA se lee TE-LA. Palmea las sílabas mientras lees: SA-LA, dos palmadas. SO-PA, dos palmadas.',
+        questions:[
+          { q:'¿Cómo se lee SA-LA?', visual:'SA-LA 🏠', emoji:'🏠',
+            options:['SOLA','SALA','SILA','SELA'], answer:1,
+            audio:'¿Cómo se lee la palabra SA-LA?' },
+          { q:'¿Cuántas sílabas tiene SOPA?', visual:'SO-PA 🍲', emoji:'🔢',
+            options:['1','2','3','4'], answer:1,
+            audio:'¿Cuántas sílabas tiene SOPA?' },
+          { q:'¿Qué imagen va con TELA?', visual:'TE-LA', emoji:'🧵',
+            options:['🍲 Sopa','🧵 Tela','🏠 Sala','☀️ Sol'], answer:1,
+            audio:'¿Cuál de estas imágenes es una TELA?' },
+        ]
+      },
+
+      // ── UNIDAD 4: LECTURA DE ORACIONES ────────────────────
+      { id:'o1', title:'Mi Primera Oración', emoji:'💬', xp:30,
+        mascotSay:'¡Ya puedes leer oraciones! Una oración dice algo completo. Escucha.',
+        visual:'💬', visualBg:'#F3E5F5',
+        chips:['Mamá pasa.','El sol sale.','Papá toma sopa.','La luna sale.'],
+        refEmoji:'📝', ref:'Oración = palabras que dicen algo completo',
+        audioFull:'Una oración es un grupo de palabras que dice algo completo. Escucha: Mamá pasa. El sol sale. Papá toma sopa. Cada oración empieza con letra mayúscula y termina con punto. ¡Tú ya puedes leer estas oraciones!',
+        questions:[
+          { q:'¿Cuál es una oración completa?', visual:'💬', emoji:'✅',
+            options:['mamá pasa','Mamá pasa.','pasa mamá','Mamá'], answer:1,
+            audio:'¿Cuál de estas es una oración completa y correcta?' },
+          { q:'¿Con qué empieza una oración?', visual:'🔤', emoji:'📝',
+            options:['Letra minúscula','Número','Letra mayúscula','Punto'], answer:2,
+            audio:'¿Con qué letra empieza siempre una oración?' },
+          { q:'¿Con qué termina una oración?', visual:'.', emoji:'.',
+            options:['Coma','Punto','Mayúscula','Nada'], answer:1,
+            audio:'¿Con qué signo termina siempre una oración?' },
+        ]
+      },
+
+      { id:'o2', title:'Leer e Imaginar', emoji:'🌟', xp:30,
+        mascotSay:'¡Leer nos permite imaginar! Cuando lees una palabra, imaginas lo que dice.',
+        visual:'💭', visualBg:'#E8F4FD',
+        chips:['🌽 Maíz','🫓 Tortilla','☀️ Sol sale','🏔️ Monte alto'],
+        refEmoji:'💡', ref:'¡Leer = ver con la mente!',
+        audioFull:'Cuando lees, tu mente hace imágenes. Si lees MAÍZ, imaginas un elote. Si lees SOL, imaginas el sol brillando. Leer es muy poderoso porque puedes viajar a cualquier lugar con tu imaginación.',
+        questions:[
+          { q:'¿Qué imaginas cuando lees SOL?', visual:'SOL ☀️', emoji:'☀️',
+            options:['🌙 Luna','☀️ Sol brillante','🌧️ Lluvia','⭐ Estrella'], answer:1,
+            audio:'Cuando lees la palabra SOL, ¿qué imaginas?' },
+          { q:'¿Para qué sirve leer?', visual:'📚', emoji:'📚',
+            options:['Para dormir','Para aprender e imaginar','Para comer','Para correr'], answer:1,
+            audio:'¿Para qué nos sirve aprender a leer?' },
+          { q:'¿Qué imaginas cuando lees TORTILLA?', visual:'TORTILLA', emoji:'🫓',
+            options:['🌙 Luna','🐟 Pez','🫓 Tortilla caliente','⭐ Estrella'], answer:2,
+            audio:'Cuando lees la palabra TORTILLA, ¿qué imaginas?' },
+        ]
+      },
+
+      // ── UNIDAD 5: REPASO Y EVALUACIÓN FINAL ───────────────
+      { id:'r1', title:'¡Repaso Final!', emoji:'🏆', xp:40,
+        mascotSay:'¡Lo lograste! Ahora vamos a repasar todo lo que aprendiste.',
+        visual:'🏆', visualBg:'linear-gradient(135deg,#FFF9C4,#FFE082)',
+        chips:['A E I O U = vocales 🌈','M P S L T N = consonantes','Sílabas = MA PA SO LA','Palabras = MAMÁ SOL MESA','Oraciones = Mamá pasa.'],
+        refEmoji:'🌟', ref:'¡Aprendiste a leer! ¡Eres un campeón!',
+        audioFull:'¡Felicitaciones! Aprendiste las cinco vocales: A, E, I, O, U. Aprendiste consonantes: M, P, S, L, T, N. Aprendiste a formar sílabas y palabras. ¡Y ya puedes leer oraciones! Eres un lector y lectora increíble.',
+        questions:[
+          { q:'¿Cuáles son las 5 vocales?', visual:'A?I?U', emoji:'🌈',
+            options:['A B C D E','A E I O U','M P S L T','1 2 3 4 5'], answer:1,
+            audio:'¿Cuáles son las cinco vocales del español?' },
+          { q:'¿Qué forman M + A?', visual:'M + A = ?', emoji:'🧩',
+            options:['ME','MI','MA','MO'], answer:2,
+            audio:'¿Qué sílaba forman M y A juntas?' },
+          { q:'¿Cuántas sílabas tiene TORTILLA?', visual:'TOR-TI-LLA 🫓', emoji:'🔢',
+            options:['2','3','4','5'], answer:1,
+            audio:'¿Cuántas sílabas tiene la palabra TORTILLA? Tor-ti-lla.' },
+          { q:'¿Cuál es una oración correcta?', visual:'💬', emoji:'✅',
+            options:['el sol sale','El sol sale.','sale sol el','Sol el sale.'], answer:1,
+            audio:'¿Cuál de estas es una oración bien escrita?' },
+          { q:'¿Qué vocal suena como en ESTRELLA?', visual:'⭐', emoji:'⭐',
+            options:['A','E','I','O'], answer:1,
+            audio:'¿Qué vocal escuchas al principio de la palabra Estrella?' },
+        ]
+      },
+
+    ]
+  },
+  {
+    id:'numeros', name:'Números', emoji:'🔢',
+    color:'#FF8C42', dark:'#D4722E', bg:'#FFF0E5',
+    mascotSay:'¡Vamos a aprender los números! Sirven para contar todo.',
+    lessons:[
+      { id:'n1', title:'Números 1 al 5', emoji:'🖐️', xp:20,
+        mascotSay:'Contemos del uno al cinco. ¡Usa tus dedos!',
+        visual:'🖐️', visualBg:'#FFF3E0',
+        chips:['1️⃣ Uno','2️⃣ Dos','3️⃣ Tres','4️⃣ Cuatro','5️⃣ Cinco'],
+        refEmoji:'✋', ref:'¡Cuenta con tus dedos!',
+        audioFull:'Los números del uno al cinco son: uno, dos, tres, cuatro, cinco. Puedes contarlos con los dedos de una mano.',
+        questions:[
+          { q:'¿Cuántos 🌽 hay?', visual:'🌽🌽🌽', emoji:'🌽',
+            options:['1','2','3','4'], answer:2,
+            audio:'¿Cuántos elotes ves? Cuenta bien.' },
+          { q:'¿Qué número va después del 3?', visual:'3 → ?', emoji:'➡️',
+            options:['2','4','5','1'], answer:1,
+            audio:'¿Qué número va después del tres?' },
+          { q:'¿Cuántos dedos tiene una mano?', visual:'🖐️', emoji:'🖐️',
+            options:['3','4','5','6'], answer:2,
+            audio:'¿Cuántos dedos tiene una mano?' },
+        ]
+      },
+      { id:'n2', title:'Números 6 al 10', emoji:'🙌', xp:20,
+        mascotSay:'¡Ahora del seis al diez! ¡Usamos las dos manos!',
+        visual:'🙌', visualBg:'#FFF3E0',
+        chips:['6️⃣ Seis','7️⃣ Siete','8️⃣ Ocho','9️⃣ Nueve','🔟 Diez'],
+        refEmoji:'🙌', ref:'¡Dos manos = diez dedos = diez!',
+        audioFull:'Del seis al diez: seis, siete, ocho, nueve, diez. Con las dos manos puedes contar hasta diez.',
+        questions:[
+          { q:'¿Cuántos 🐦 hay?', visual:'🐦🐦🐦🐦🐦🐦🐦', emoji:'🐦',
+            options:['5','6','7','8'], answer:2,
+            audio:'¿Cuántos pájaros ves? Cuenta con cuidado.' },
+          { q:'¿Qué número va después del 8?', visual:'8 → ?', emoji:'➡️',
+            options:['7','10','9','6'], answer:2,
+            audio:'¿Qué número va después del ocho?' },
+          { q:'¿Cuántos dedos tienen las dos manos?', visual:'🙌', emoji:'🙌',
+            options:['8','9','10','12'], answer:2,
+            audio:'¿Cuántos dedos tienen las dos manos juntas?' },
+        ]
+      },
+      { id:'n3', title:'Sumas Pequeñas', emoji:'➕', xp:25,
+        mascotSay:'¡Sumar es juntar! Si tengo 2 y me dan 1 más, tengo 3.',
+        visual:'➕', visualBg:'#E8FFF3',
+        chips:['2🌽 + 1🌽 = 3🌽','3🍎 + 2🍎 = 5🍎','1🐦 + 4🐦 = 5🐦'],
+        refEmoji:'➕', ref:'Sumar = juntar objetos',
+        audioFull:'Sumar es juntar. Dos elotes más uno elote son tres elotes. El signo de sumar es el signo más.',
+        questions:[
+          { q:'🍎🍎 + 🍎 = ?', visual:'🍎🍎➕🍎', emoji:'🍎',
+            options:['2','3','4','5'], answer:1,
+            audio:'Dos manzanas más una manzana, ¿cuántas son?' },
+          { q:'¿Cuánto es 2 + 2?', visual:'2 + 2 = ?', emoji:'➕',
+            options:['3','4','5','6'], answer:1,
+            audio:'¿Cuánto es dos más dos?' },
+          { q:'¿Cuánto es 3 + 1?', visual:'3 + 1 = ?', emoji:'➕',
+            options:['3','4','5','6'], answer:1,
+            audio:'¿Cuánto es tres más uno?' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'naturaleza', name:'Naturaleza', emoji:'🌿',
+    color:'#27AE60', dark:'#1E8449', bg:'#E8F8F0',
+    mascotSay:'¡Vamos a conocer la naturaleza de Guatemala!',
+    lessons:[
+      { id:'nat1', title:'Animales', emoji:'🦜', xp:20,
+        mascotSay:'Guatemala tiene animales muy especiales. ¡El quetzal es nuestro animal nacional!',
+        visual:'🦜', visualBg:'#E8F8F0',
+        chips:['🦜 Quetzal — Guatemala','🐆 Jaguar — selva','🌮 Tortuga — playa','🐟 Pez — ríos'],
+        refEmoji:'🇬🇹', ref:'¡El quetzal es el ave nacional de Guatemala!',
+        audioFull:'Guatemala tiene animales muy hermosos. El quetzal es nuestra ave nacional. El jaguar vive en la selva del Petén. Las tortugas viven en nuestras playas.',
+        questions:[
+          { q:'¿Cuál es el ave nacional de Guatemala?', visual:'🇬🇹', emoji:'🦜',
+            options:['🦅 Águila','🦜 Quetzal','🦉 Búho','🦆 Pato'], answer:1,
+            audio:'¿Cuál es el ave nacional de Guatemala?' },
+          { q:'¿Dónde vive el jaguar?', visual:'🐆', emoji:'🌳',
+            options:['En el mar','En la selva','En el desierto','En las nubes'], answer:1,
+            audio:'¿Dónde vive el jaguar?' },
+          { q:'¿Cuál de estos es un animal?', visual:'🤔', emoji:'🐾',
+            options:['🌳 Árbol','🐻 Oso','🌸 Flor','💧 Agua'], answer:1,
+            audio:'¿Cuál de estos es un animal?' },
+        ]
+      },
+      { id:'nat2', title:'Las Plantas', emoji:'🌱', xp:20,
+        mascotSay:'Las plantas son seres vivos. Necesitan agua, sol y tierra para crecer.',
+        visual:'🌱', visualBg:'#E8F8F0',
+        chips:['💧 Agua','☀️ Sol','🌍 Tierra','🌽 Maíz — sagrado maya','🌺 Monja Blanca — 🇬🇹'],
+        refEmoji:'🌺', ref:'La Monja Blanca es la flor nacional',
+        audioFull:'Las plantas necesitan agua, sol y tierra para vivir. El maíz es el alimento más sagrado de los mayas. La Monja Blanca es la flor nacional de Guatemala.',
+        questions:[
+          { q:'¿Qué necesita una planta para vivir?', visual:'🌱', emoji:'💧',
+            options:['Solo agua','Agua, sol y tierra','Solo sol','Solo tierra'], answer:1,
+            audio:'¿Qué necesita una planta para vivir?' },
+          { q:'¿Cuál es la flor nacional de Guatemala?', visual:'🌺', emoji:'🇬🇹',
+            options:['Rosa','Girasol','Monja Blanca','Margarita'], answer:2,
+            audio:'¿Cuál es la flor nacional de Guatemala?' },
+        ]
+      },
+    ]
+  },
+  {
+    id:'guatemala', name:'Mi Guatemala', emoji:'🇬🇹',
+    color:'#E17055', dark:'#B85A40', bg:'#FEF0EC',
+    mascotSay:'¡Vamos a conocer nuestro hermoso país Guatemala!',
+    lessons:[
+      { id:'gt1', title:'Mi País', emoji:'🗺️', xp:20,
+        mascotSay:'Guatemala está en América Central. Su capital es la Ciudad de Guatemala.',
+        visual:'🇬🇹', visualBg:'#FEF0EC',
+        chips:['🌎 América Central','🏙️ Ciudad de Guatemala','📐 22 departamentos','🌳 Tierra de árboles'],
+        refEmoji:'🏔️', ref:'¡Guatemala tiene volcanes, selvas y playas!',
+        audioFull:'Guatemala es nuestro hermoso país. Está en América Central. Su capital se llama Ciudad de Guatemala y tiene 22 departamentos.',
+        questions:[
+          { q:'¿En qué continente está Guatemala?', visual:'🌎', emoji:'🌎',
+            options:['Europa','Asia','América','África'], answer:2,
+            audio:'¿En qué continente está Guatemala?' },
+          { q:'¿Cuál es la capital de Guatemala?', visual:'🏙️', emoji:'🏙️',
+            options:['Quetzaltenango','Antigua','Ciudad de Guatemala','Flores'], answer:2,
+            audio:'¿Cuál es la capital de Guatemala?' },
+        ]
+      },
+      { id:'gt2', title:'Símbolos Patrios', emoji:'🎌', xp:20,
+        mascotSay:'Nuestra bandera tiene los colores azul y blanco. ¡La amamos!',
+        visual:'🇬🇹', visualBg:'linear-gradient(135deg,#4169E1,#fff,#4169E1)',
+        chips:['🇬🇹 Bandera: azul y blanco','🦜 Quetzal: ave nacional','🌺 Monja Blanca: flor','🌳 Ceiba: árbol'],
+        refEmoji:'🇬🇹', ref:'¡El quetzal es símbolo de libertad!',
+        audioFull:'Los símbolos de Guatemala son: la bandera azul, blanco y azul. El quetzal, que es nuestra ave nacional. La Monja Blanca, que es nuestra flor nacional. Y la Ceiba, que es nuestro árbol nacional.',
+        questions:[
+          { q:'¿Cuáles son los colores de la bandera?', visual:'🇬🇹', emoji:'🎨',
+            options:['Rojo y verde','Azul y blanco','Amarillo y rojo','Verde y negro'], answer:1,
+            audio:'¿Cuáles son los colores de la bandera de Guatemala?' },
+          { q:'¿Cuál es el árbol nacional?', visual:'🌳', emoji:'🌳',
+            options:['Pino','Mango','Ceiba','Roble'], answer:2,
+            audio:'¿Cuál es el árbol nacional de Guatemala?' },
+        ]
+      },
+    ]
+  },
+];
+
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const S = {
+  screen:'profiles',   // profiles|create|dashboard|subject|lesson|quiz|result|parent
+  profileId:null,
+  activeSubject:null, activeLesson:null,
+  slideIdx:0,
+  quizIdx:0, quizSel:null, quizFeedback:false, quizScore:0,
+  createStep:0, newAvatar:AVATARS[0], newColor:COLORS[0], newName:'',
+  currentAudioText:'',
+};
+
+function prof(){ return getProfile(S.profileId)||{}; }
+function lvl(xp){ return Math.floor(xp/50)+1; }
+function xpProg(xp){ return ((xp%50)/50)*100; }
+function xpNext(xp){ return 50-(xp%50); }
+function lessDone(pid, lid){ const p=getProfile(pid); return p&&p.completed&&p.completed.includes(lid); }
+function totalLessons(){ return SUBJECTS.reduce((a,s)=>a+s.lessons.length,0); }
+
+function pbar(v,color,bg,h){
+  return `<div class="pbar" style="background:${bg};height:${h}px">
+    <div class="pbar-fill" style="width:${Math.min(v,100)}%;background:${color};height:${h}px"></div>
+  </div>`;
+}
+
+function stars(pct){
+  if(pct===100) return '⭐⭐⭐';
+  if(pct>=60)   return '⭐⭐';
+  return '⭐';
+}
+
+// ═══════════════════════════════════════════
+// RENDER
+// ═══════════════════════════════════════════
+function render(){
+  stopSpeech(); stopSTT();
+  const fns={
+    profiles:rProfiles, create:rCreate,
+    dashboard:rDashboard, subject:rSubject,
+    lesson:rLesson, quiz:rQuiz, result:rResult,
+    parent:rParent,
+  };
+  document.getElementById('app').innerHTML = (fns[S.screen]||rProfiles)();
+  bind();
+  // Auto-speak mascot line
+  const ms = document.getElementById('mascot-text');
+  if(ms) { S.currentAudioText = ms.dataset.text||''; }
+}
+
+// ── PROFILES ────────────────────────────────
+function rProfiles(){
+  const cards = db.profiles.map(p=>{
+    const xp=p.xp||0, done=(p.completed||[]).length, total=totalLessons();
+    return `<button class="profile-card pulse-hint" data-pid="${p.id}"
+      style="border-color:${p.color}55">
+      <div style="font-size:60px">${p.avatar}</div>
+      <div class="profile-card-name">${p.name}</div>
+      <div class="profile-card-level" style="background:${p.color}">Nivel ${lvl(xp)}</div>
+      <div class="profile-card-xp">${xp} XP · ${done}/${total} lecciones</div>
+    </button>`;
+  }).join('');
+
+  return `<div class="screen" style="background:linear-gradient(180deg,#F0EEFF 0%,#fff 60%)">
+    <div style="text-align:center;padding:8px 0">
+      <div style="font-size:48px">🇬🇹</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:30px;color:#7C6FF7;margin-top:4px">AprenderGT</div>
+      <div style="font-size:13px;color:#aaa;font-weight:800;margin-top:2px">¿Quién va a aprender hoy?</div>
+    </div>
+
+    <div class="mascot-bar">
+      <div class="mascot-img">🦁</div>
+      <div class="speech-bubble" id="mascot-text" data-text="¡Hola! Toca tu foto para entrar. ¿Eres nuevo? Toca el botón de abajo.">
+        ¡Hola! Toca tu foto para entrar 👇
+      </div>
+    </div>
+
+    <div class="arrow-hint" style="text-align:center">👇</div>
+
+    <div class="profiles-grid">
+      ${cards}
+      <button class="add-profile-btn" id="add-profile-btn">
+        <div class="add-plus">＋</div>
+        <div class="add-label">Soy nuevo</div>
+      </button>
+    </div>
+
+    ${db.profiles.length>0 ? `
+    <button class="parent-btn" id="parent-mode-btn">
+      <span style="font-size:24px">👨‍👩‍👧</span>
+      <div><div class="parent-btn-label">Para padres y maestros</div>
+      <div class="parent-btn-sub">Ver el progreso de los niños</div></div>
+    </button>` : ''}
+
+    <div id="audio-fab" class="audio-fab" onclick="speakCurrent()">🔊</div>
+  </div>`;
+}
+
+// ── CREATE PROFILE ───────────────────────────
+function rCreate(){
+  const avatarOpts = AVATARS.map((a,i)=>
+    `<div class="avatar-opt${S.newAvatar===a?' selected':''}" data-avatar="${a}">${a}</div>`
+  ).join('');
+  const colorOpts = COLORS.map((c,i)=>
+    `<div class="color-opt${S.newColor===c?' selected':''}" data-color="${c}" style="background:${c}" title="${COLOR_NAMES[i]}"></div>`
+  ).join('');
+
+  return `<div class="screen">
+    <div class="top-bar">
+      <button class="back-circle" id="back-btn">←</button>
+      <span style="font-family:'Fredoka One',cursive;font-size:20px;color:#555">Nuevo niño</span>
+    </div>
+
+    <div class="mascot-bar">
+      <div class="mascot-img">🦁</div>
+      <div class="speech-bubble" id="mascot-text" data-text="Elige tu animal favorito y tu color. Después escribe tu nombre.">
+        ¡Elige tu animal y tu color! 🎨
+      </div>
+    </div>
+
+    <div class="create-form">
+      <div>
+        <div class="form-label">1. Elige tu animal 👇</div>
+        <div style="height:10px"></div>
+        <div class="avatar-grid">${avatarOpts}</div>
+      </div>
+
+      <div>
+        <div class="form-label">2. Elige tu color 👇</div>
+        <div style="height:10px"></div>
+        <div class="color-grid">${colorOpts}</div>
+      </div>
+
+      <div>
+        <div class="form-label">3. Escribe tu nombre 👇</div>
+        <div style="height:8px"></div>
+        <div style="display:flex;gap:10px;align-items:center">
+          <div style="font-size:48px">${S.newAvatar}</div>
+          <input class="name-field" id="name-field" placeholder="Tu nombre..." value="${S.newName}" maxlength="20" autocomplete="off">
+        </div>
+        ${HAS_STT?`<div style="margin-top:8px">
+          <button onclick="listenName()" style="background:#FF6B9D;color:#fff;border:none;border-radius:12px;padding:10px 16px;font-family:'Fredoka One',cursive;font-size:15px;cursor:pointer;display:flex;align-items:center;gap:8px">
+            🎤 Di tu nombre en voz alta
+          </button>
+          <div id="stt-live" style="font-family:'Fredoka One',cursive;color:#7C6FF7;font-size:16px;margin-top:6px;min-height:24px"></div>
+        </div>`:''}
+      </div>
+
+      <div style="background:#f8f7ff;border-radius:18px;padding:14px;display:flex;align-items:center;gap:12px">
+        <div style="font-size:56px">${S.newAvatar}</div>
+        <div>
+          <div style="font-family:'Fredoka One',cursive;font-size:18px">${S.newName||'Tu nombre'}</div>
+          <div style="font-size:13px;font-weight:800;color:${S.newColor}">● ${COLOR_NAMES[COLORS.indexOf(S.newColor)]}</div>
+        </div>
+      </div>
+
+      <button class="big-touch pulse-hint" id="save-btn"
+        style="background:linear-gradient(135deg,${S.newColor},${S.newColor}cc)"
+        ${!S.newName.trim()?'disabled':''}>
+        <span class="btn-icon">✅</span> ¡Listo, entrar!
+      </button>
+    </div>
+
+    <div id="audio-fab" class="audio-fab" onclick="speakCurrent()">🔊</div>
+  </div>`;
+}
+
+// ── DASHBOARD ────────────────────────────────
+function rDashboard(){
+  const p = prof();
+  const xp=p.xp||0, done=(p.completed||[]).length, total=totalLessons();
+
+  const subjectCards = SUBJECTS.map(sub=>{
+    const d=sub.lessons.filter(l=>lessDone(p.id,l.id)).length;
+    const pct=(d/sub.lessons.length)*100;
+    return `<button class="subj-card" data-sid="${sub.id}"
+      style="background:linear-gradient(135deg,${sub.color},${sub.dark})">
+      <div class="subj-card-emoji">${sub.emoji}</div>
+      <div class="subj-card-name">${sub.name}</div>
+      <div class="subj-card-prog">${d}/${sub.lessons.length} ✓</div>
+      ${pbar(pct,'rgba(255,255,255,.9)','rgba(255,255,255,.2)',7)}
+    </button>`;
+  }).join('');
+
+  const mascotText = done===0
+    ? `¡Hola ${p.name}! Toca una materia para empezar. ¡Tú puedes!`
+    : `¡Hola ${p.name}! Tienes ${xp} puntos. ¡Sigue aprendiendo!`;
+
+  return `<div class="screen">
+    <div class="top-bar">
+      <button class="back-circle" id="back-btn">←</button>
+      <span style="font-family:'Fredoka One',cursive;font-size:16px;color:#aaa">Inicio</span>
+    </div>
+
+    <div class="xp-topbar">
+      <div class="xp-avatar">${p.avatar}</div>
+      <div class="xp-info">
+        <div class="xp-name">${p.name}</div>
+        <div class="xp-detail">${done}/${total} lecciones · ${xp} XP</div>
+        ${pbar(xpProg(xp),'rgba(255,255,255,.9)','rgba(255,255,255,.2)',8)}
+      </div>
+      <div class="xp-lvl-badge">⭐ Nivel ${lvl(xp)}</div>
+    </div>
+
+    <div class="mascot-bar">
+      <div class="mascot-img">🦁</div>
+      <div class="speech-bubble" id="mascot-text" data-text="${mascotText}">
+        ${done===0?'¡Toca una materia para empezar! 👇':'¡Elige qué quieres aprender! 👇'}
+      </div>
+    </div>
+
+    <div class="arrow-hint" style="text-align:center">👇</div>
+
+    <div class="subj-grid">${subjectCards}</div>
+
+    <div id="audio-fab" class="audio-fab" onclick="speakCurrent()">🔊</div>
+  </div>`;
+}
+
+// ── SUBJECT ──────────────────────────────────
+function rSubject(){
+  const sub=S.activeSubject, p=prof();
+  const rows = sub.lessons.map((les,i)=>{
+    const done = lessDone(p.id, les.id);
+    return `<button class="lesson-card" data-lid="${les.id}"
+      style="background:linear-gradient(135deg,${done?sub.dark:sub.color},${done?sub.color+'99':sub.dark})">
+      <div class="lesson-card-icon">${les.emoji}</div>
+      <div style="flex:1">
+        <div class="lesson-card-name">${les.title}</div>
+        <div class="lesson-card-meta">${les.xp} XP · ${les.questions.length} preguntas</div>
+      </div>
+      ${done ? `<div class="lesson-done-badge">✓ ¡Listo!</div>` : `<div style="font-size:28px">▶️</div>`}
+    </button>`;
+  }).join('');
+
+  return `<div class="screen">
+    <div class="top-bar">
+      <button class="back-circle" id="back-btn">←</button>
+      <span style="font-family:'Fredoka One',cursive;font-size:18px;color:${sub.color}">${sub.emoji} ${sub.name}</span>
+    </div>
+
+    <div class="mascot-bar">
+      <div class="mascot-img">🦁</div>
+      <div class="speech-bubble" id="mascot-text" data-text="${sub.mascotSay}">
+        ${sub.mascotSay.length>60?sub.mascotSay.substring(0,57)+'...':sub.mascotSay}
+      </div>
+    </div>
+
+    <div class="arrow-hint" style="text-align:center">👇</div>
+
+    <div class="lesson-list">${rows}</div>
+
+    <div id="audio-fab" class="audio-fab" onclick="speakCurrent()">🔊</div>
+  </div>`;
+}
+
+// ── LESSON ───────────────────────────────────
+function rLesson(){
+  const sub=S.activeSubject, les=S.activeLesson;
+  const chips = les.chips.map(c=>
+    `<div class="chip" style="background:${sub.bg};color:${sub.dark}">${c}</div>`
+  ).join('');
+
+  const visualStyle = les.visualBg.includes('gradient')
+    ? `background:${les.visualBg}`
+    : `background:${les.visualBg}`;
+
+  return `<div class="screen">
+    <div class="top-bar">
+      <button class="back-circle" id="back-btn">←</button>
+      <span class="slide-tag" style="background:${sub.color}">${sub.emoji} ${sub.name}</span>
+      <span class="slide-counter" style="margin-left:auto"></span>
+    </div>
+
+    ${pbar(50,sub.color,sub.bg+'88',8)}
+
+    <div class="mascot-bar">
+      <div class="mascot-img">🦁</div>
+      <div class="speech-bubble" style="background:${sub.dark}" id="mascot-text" data-text="${les.audioFull}">
+        ${les.mascotSay.length>70?les.mascotSay.substring(0,67)+'...':les.mascotSay}
+      </div>
+    </div>
+
+    <div class="slide-visual" style="${visualStyle}">
+      <div class="slide-visual-emoji">${les.visual}</div>
+    </div>
+
+    <div class="slide-chips">${chips}</div>
+
+    <div class="ref-strip">
+      <div class="ref-icon">${les.refEmoji}</div>
+      <div class="ref-text">${les.ref}</div>
+    </div>
+
+    <button class="big-touch pulse-hint" id="next-btn"
+      style="background:linear-gradient(135deg,${sub.color},${sub.dark})">
+      <span class="btn-icon">📝</span> ¡Practicar ahora!
+    </button>
+
+    <div id="audio-fab" class="audio-fab" onclick="speak(S.activeLesson.audioFull)">🔊</div>
+    ${HAS_STT?`<div id="mic-fab" class="mic-fab" onclick="listenQuiz()">🎤</div>`:''}
+  </div>`;
+}
+
+// ── QUIZ ──────────────────────────────────────
+function rQuiz(){
+  const sub=S.activeSubject, les=S.activeLesson;
+  const q = les.questions[S.quizIdx];
+  const letters=['A','B','C','D'];
+  const total=les.questions.length;
+  const prog=((S.quizIdx+1)/total)*100;
+
+  const opts = q.options.map((opt,i)=>{
+    let cls='opt', extra='';
+    if(S.quizFeedback){
+      if(i===q.answer) cls+=' correct';
+      else if(i===S.quizSel&&i!==q.answer) cls+=' wrong';
+    } else if(!S.quizFeedback && S.quizSel===null) {
+      if(i===q.answer) cls+=' pulse-hint'; // hint the correct answer
+    }
+    return `<button class="${cls}" data-oi="${i}" ${S.quizFeedback?'disabled':''}>
+      <span class="opt-letter" style="background:${sub.bg};color:${sub.dark}">${letters[i]}</span>
+      ${opt}
+      ${S.quizFeedback&&i===q.answer?'<span style="margin-left:auto;font-size:22px">✅</span>':''}
+      ${S.quizFeedback&&i===S.quizSel&&i!==q.answer?'<span style="margin-left:auto;font-size:22px">❌</span>':''}
+    </button>`;
+  }).join('');
+
+  let feedback='';
+  if(S.quizFeedback){
+    const ok=S.quizSel===q.answer;
+    feedback=`<div class="feedback-big" style="background:${ok?'#D5F5E3':'#FADBD8'}">
+      <div class="feedback-emoji">${ok?'🎉':'💪'}</div>
+      <div class="feedback-text" style="color:${ok?'#27AE60':'#E74C3C'}">
+        ${ok?'¡Correcto! ¡Muy bien!':'La respuesta es: '+q.options[q.answer]}
+      </div>
+    </div>`;
+  }
+
+  const isLast = S.quizIdx===total-1;
+
+  return `<div class="screen">
+    <div class="top-bar">
+      <button class="back-circle" id="back-btn">←</button>
+      <span style="font-family:'Fredoka One',cursive;font-size:15px;color:#aaa">
+        Pregunta ${S.quizIdx+1} de ${total}
+      </span>
+    </div>
+
+    ${pbar(prog,sub.color,sub.bg,10)}
+
+    <div class="q-visual" style="background:${sub.bg}">
+      <div class="q-emoji">${q.visual&&q.visual.length<=10?q.visual:'🤔'}</div>
+      <div class="q-text">${q.q}</div>
+    </div>
+
+    <div class="opts-grid">${opts}</div>
+
+    ${feedback}
+
+    ${S.quizFeedback?`
+    <button class="big-touch" id="nextq-btn"
+      style="background:linear-gradient(135deg,${sub.color},${sub.dark})">
+      <span class="btn-icon">${isLast?'🏆':'➡️'}</span>
+      ${isLast?'¡Ver resultado!':'Siguiente pregunta'}
+    </button>`:''}
+
+    <div id="audio-fab" class="audio-fab" onclick="speak(S.activeLesson.questions[S.quizIdx].audio)">🔊</div>
+    ${HAS_STT&&!S.quizFeedback?`<div id="mic-fab" class="mic-fab" onclick="listenQuiz()">🎤
+      <div id="stt-live" style="position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);font-size:10px;color:#fff;white-space:nowrap;font-weight:800"></div>
+    </div>`:''}
+  </div>`;
+}
+
+// ── RESULT ───────────────────────────────────
+function rResult(){
+  const sub=S.activeSubject, les=S.activeLesson;
+  const pct=Math.round((S.quizScore/les.questions.length)*100);
+  const passed=pct>=60;
+  const trophy=pct===100?'🏆':pct>=60?'🎉':'💪';
+  const title=pct===100?'¡Perfecto!':pct>=60?'¡Muy bien!':'¡Inténtalo de nuevo!';
+  const audio=passed
+    ?`¡Felicitaciones! Respondiste ${S.quizScore} de ${les.questions.length} correctamente. Ganaste ${les.xp} puntos.`
+    :`Respondiste ${S.quizScore} de ${les.questions.length}. ¡Practica y vuelve a intentarlo!`;
+
+  return `<div style="flex:1;display:flex;flex-direction:column;overflow-y:auto">
+    <div class="result-screen">
+      <div class="result-trophy">${trophy}</div>
+      <div class="result-title">${title}</div>
+      <div class="result-stars">${stars(pct)}</div>
+      <div style="font-family:'Fredoka One',cursive;font-size:28px;color:${sub.color}">${S.quizScore}/${les.questions.length}</div>
+      <div style="width:100%">${pbar(pct,sub.color,sub.bg,14)}</div>
+      ${passed?`<div class="result-xp" style="color:${sub.color}">+${les.xp} XP ⚡</div>`:''}
+
+      <div class="mascot-bar" style="width:100%">
+        <div class="mascot-img">🦁</div>
+        <div class="speech-bubble" style="background:${passed?sub.color:'#E74C3C'}" id="mascot-text" data-text="${audio}">
+          ${passed?'¡Lo lograste! ¡Eres increíble!':'¡Casi! ¡Repasa y vuelve a intentar!'}
+        </div>
+      </div>
+
+      <div class="result-btns">
+        <button class="big-touch" id="back-sub-btn" style="background:#aaa;flex:0 0 auto;width:auto;padding:16px 20px">
+          <span class="btn-icon">🏠</span>
+        </button>
+        <button class="big-touch" id="result-act-btn"
+          style="background:linear-gradient(135deg,${sub.color},${sub.dark});flex:1">
+          <span class="btn-icon">${passed?'🚀':'🔄'}</span>
+          ${passed?'¡Continuar!':'Repasar'}
+        </button>
+      </div>
+    </div>
+
+    <div id="audio-fab" class="audio-fab" onclick="speak('${audio.replace(/'/g,"\\'")}')">🔊</div>
+  </div>`;
+}
+
+// ── PARENT ────────────────────────────────────
+function rParent(){
+  const rows = db.profiles.map(p=>{
+    const xp=p.xp||0, done=(p.completed||[]).length, total=totalLessons();
+    const subjRows = SUBJECTS.map(sub=>{
+      const d=sub.lessons.filter(l=>(p.completed||[]).includes(l.id)).length;
+      return `<div style="margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;margin-bottom:3px">
+          <span style="font-family:'Fredoka One',cursive;font-size:13px">${sub.emoji} ${sub.name}</span>
+          <span style="font-family:'Fredoka One',cursive;font-size:13px;color:${sub.color}">${d}/${sub.lessons.length}</span>
+        </div>
+        ${pbar((d/sub.lessons.length)*100,sub.color,sub.bg,7)}
+      </div>`;
+    }).join('');
+    return `<div style="background:#fff;border-radius:20px;padding:16px;box-shadow:0 3px 12px rgba(0,0,0,.07);margin-bottom:12px">
+      <div class="progress-item" style="background:transparent;padding:0 0 12px;border-bottom:2px solid #f0f0f0;margin-bottom:12px">
+        <div class="progress-item-avatar">${p.avatar}</div>
+        <div>
+          <div class="progress-item-name">${p.name}</div>
+          <div class="progress-item-detail">Nivel ${lvl(xp)} · ${xp} XP · ${done}/${total} lecciones</div>
+        </div>
+        <div style="margin-left:auto">${pbar(xpProg(xp),p.color,'#f0f0f0',8)}</div>
+      </div>
+      ${subjRows}
+      <button onclick="deleteProfile('${p.id}')" style="background:#fff;border:2px solid #ffdddd;border-radius:10px;padding:6px 12px;font-size:12px;font-weight:800;color:#e74c3c;cursor:pointer;margin-top:8px">
+        🗑️ Eliminar perfil
+      </button>
+    </div>`;
+  }).join('');
+
+  return `<div class="screen parent-screen">
+    <div class="top-bar">
+      <button class="back-circle" id="back-btn">←</button>
+      <span style="font-family:'Fredoka One',cursive;font-size:18px;color:#856404">👨‍👩‍👧 Para Padres</span>
+    </div>
+
+    <div class="parent-section">
+      <div class="parent-title">📊 Progreso de los niños</div>
+      <div class="parent-hint">Aquí puedes ver cuánto ha aprendido cada niño. El progreso se guarda automáticamente en este dispositivo.</div>
+    </div>
+
+    ${db.profiles.length===0
+      ? `<div style="text-align:center;padding:30px;color:#ccc;font-family:'Fredoka One',cursive;font-size:18px">
+          No hay niños registrados aún.<br>Toca "Soy nuevo" para crear un perfil.
+        </div>`
+      : rows}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+// ACTIONS
+// ═══════════════════════════════════════════
+function speakCurrent(){
+  const ms=document.getElementById('mascot-text');
+  const text = ms ? (ms.dataset.text||ms.textContent||'') : S.currentAudioText;
+  speak(text.trim());
+}
+
+function listenName(){
+  startSTT(t=>{
+    const n=t.trim().split(' ')[0];
+    S.newName=n.charAt(0).toUpperCase()+n.slice(1).toLowerCase();
+    const inp=document.getElementById('name-field');
+    if(inp) inp.value=S.newName;
+    speak(`Hola ${S.newName}. ¿Es correcto tu nombre?`);
+    const saveBtn=document.getElementById('save-btn');
+    if(saveBtn) saveBtn.disabled=false;
+  }, ()=>{});
+}
+
+function listenQuiz(){
+  const q=S.activeLesson.questions[S.quizIdx];
+  startSTT(t=>{
+    const idx=matchOpt(t, q.options);
+    if(idx>=0) selectOpt(idx);
+    else { speak('No entendí. Toca una respuesta.'); }
+  }, ()=>{});
+}
+
+function selectOpt(i){
+  if(S.quizFeedback) return;
+  stopSTT();
+  S.quizSel=i; S.quizFeedback=true;
+  const q=S.activeLesson.questions[S.quizIdx];
+  if(i===q.answer) S.quizScore++;
+  render();
+  setTimeout(()=>{
+    speak(i===q.answer?'¡Correcto! ¡Muy bien!':'Incorrecto. La respuesta correcta es '+q.options[q.answer]);
+  },200);
+}
+
+function deleteProfile(id){
+  if(!confirm('¿Seguro que quieres eliminar este perfil? Se perderá el progreso.')) return;
+  db.profiles=db.profiles.filter(p=>p.id!==id);
+  saveDB(); render();
+}
+
+// ═══════════════════════════════════════════
+// BIND
+// ═══════════════════════════════════════════
+function bind(){
+  const $=id=>document.getElementById(id);
+  const on=(id,e,fn)=>{ const el=$(id); if(el) el.addEventListener(e,fn); };
+
+  on('back-btn','click',()=>{
+    const map={create:'profiles',dashboard:'profiles',subject:'dashboard',lesson:'subject',quiz:'lesson',result:'subject',parent:'profiles'};
+    S.screen=map[S.screen]||'profiles'; render();
+  });
+
+  if(S.screen==='profiles'){
+    document.querySelectorAll('.profile-card').forEach(c=>c.addEventListener('click',()=>{
+      S.profileId=c.dataset.pid; S.screen='dashboard'; render();
+      speak(`¡Bienvenido ${getProfile(S.profileId).name}!`);
+    }));
+    on('add-profile-btn','click',()=>{ S.screen='create'; render(); });
+    on('parent-mode-btn','click',()=>{ S.screen='parent'; render(); });
+  }
+
+  if(S.screen==='create'){
+    document.querySelectorAll('.avatar-opt').forEach(el=>el.addEventListener('click',()=>{
+      S.newAvatar=el.dataset.avatar;
+      document.querySelectorAll('.avatar-opt').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      // update preview
+      const inp=$('name-field'); if(inp){ S.newName=inp.value; }
+      render();
+    }));
+    document.querySelectorAll('.color-opt').forEach(el=>el.addEventListener('click',()=>{
+      S.newColor=el.dataset.color;
+      document.querySelectorAll('.color-opt').forEach(x=>x.classList.remove('selected'));
+      el.classList.add('selected');
+      const inp=$('name-field'); if(inp){ S.newName=inp.value; }
+      render();
+    }));
+    const inp=$('name-field');
+    if(inp){
+      inp.addEventListener('input',()=>{
+        S.newName=inp.value;
+        const btn=$('save-btn'); if(btn) btn.disabled=!inp.value.trim();
+        // update preview name
+        const prev=document.querySelector('.create-form > div:nth-child(4) .xp-name');
+        // just re-render preview inline
+      });
+    }
+    on('save-btn','click',()=>{
+      if(!S.newName.trim()) return;
+      const newP={
+        id:'p_'+Date.now(),
+        name:S.newName.trim().charAt(0).toUpperCase()+S.newName.trim().slice(1),
+        avatar:S.newAvatar, color:S.newColor,
+        xp:0, completed:[], createdAt:new Date().toISOString(),
+      };
+      db.profiles.push(newP); saveDB();
+      S.profileId=newP.id; S.newName=''; S.newAvatar=AVATARS[0]; S.newColor=COLORS[0];
+      S.screen='dashboard'; render();
+      speak(`¡Hola ${newP.name}! ¡Bienvenido a AprenderGT! Toca una materia para empezar.`);
+    });
+  }
+
+  if(S.screen==='dashboard'){
+    document.querySelectorAll('.subj-card').forEach(c=>c.addEventListener('click',()=>{
+      S.activeSubject=SUBJECTS.find(s=>s.id===c.dataset.sid);
+      S.screen='subject'; render();
+    }));
+  }
+
+  if(S.screen==='subject'){
+    document.querySelectorAll('.lesson-card').forEach(b=>b.addEventListener('click',()=>{
+      S.activeLesson=S.activeSubject.lessons.find(l=>l.id===b.dataset.lid);
+      S.slideIdx=0; S.screen='lesson'; render();
+      setTimeout(()=>speak(S.activeLesson.mascotSay),400);
+    }));
+  }
+
+  if(S.screen==='lesson'){
+    on('next-btn','click',()=>{
+      S.quizIdx=0; S.quizSel=null; S.quizFeedback=false; S.quizScore=0;
+      S.screen='quiz'; render();
+      setTimeout(()=>speak(S.activeLesson.questions[0].audio),400);
+    });
+  }
+
+  if(S.screen==='quiz'){
+    document.querySelectorAll('.opt').forEach(b=>b.addEventListener('click',()=>{
+      selectOpt(parseInt(b.dataset.oi));
+    }));
+    on('nextq-btn','click',()=>{
+      if(S.quizIdx<S.activeLesson.questions.length-1){
+        S.quizIdx++; S.quizSel=null; S.quizFeedback=false; render();
+        setTimeout(()=>speak(S.activeLesson.questions[S.quizIdx].audio),400);
+      } else {
+        const pct=Math.round((S.quizScore/S.activeLesson.questions.length)*100);
+        if(pct>=60){
+          updateProfile(S.profileId, p=>{
+            if(!p.completed) p.completed=[];
+            if(!p.completed.includes(S.activeLesson.id)) p.completed.push(S.activeLesson.id);
+            p.xp=(p.xp||0)+S.activeLesson.xp;
+          });
+        }
+        S.screen='result'; render();
+      }
+    });
+  }
+
+  if(S.screen==='result'){
+    const pct=Math.round((S.quizScore/S.activeLesson.questions.length)*100);
+    on('back-sub-btn','click',()=>{ S.screen='dashboard'; render(); });
+    on('result-act-btn','click',()=>{
+      if(pct>=60){ S.screen='subject'; render(); }
+      else { S.screen='lesson'; render(); }
+    });
+  }
+
+  // Auto-speak on new screen (slight delay)
+  setTimeout(()=>{
+    const ms=document.getElementById('mascot-text');
+    if(ms&&ms.dataset.text) speak(ms.dataset.text);
+  }, 600);
+}
+
+// Init
+if(HAS_TTS) window.speechSynthesis.getVoices();
+render();
+</script>
+</body>
+</html>
